@@ -3168,7 +3168,15 @@
       updateCounters();
       bindEvents();
 
-      // Auto reconnect Firebase if previously saved
+      // Auto connect Firebase (inventaris-frntr)
+      const DEFAULT_FB_CONFIG = {
+        apiKey: "AIzaSyDc_uLBp58OU0a-4ODXupx5mNNmD95ty24",
+        authDomain: "inventaris-frntr.firebaseapp.com",
+        projectId: "inventaris-frntr",
+        storageBucket: "inventaris-frntr.firebasestorage.app",
+        messagingSenderId: "555390670338",
+        appId: "1:555390670338:web:52def367ea96cadb87f91b"
+      };
       const savedFbRaw = localStorage.getItem(STORAGE_KEYS.fbConfig);
       if (savedFbRaw) {
         try {
@@ -3177,7 +3185,12 @@
           connectFirebase(cfg, false);
         } catch {
           localStorage.removeItem(STORAGE_KEYS.fbConfig);
+          $('fbConfigInput').value = JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+          connectFirebase(DEFAULT_FB_CONFIG, false);
         }
+      } else {
+        $('fbConfigInput').value = JSON.stringify(DEFAULT_FB_CONFIG, null, 2);
+        connectFirebase(DEFAULT_FB_CONFIG, false);
       }
     })();
   </script>
