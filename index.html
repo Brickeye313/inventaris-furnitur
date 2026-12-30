@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Inventaris Furnitur — Migoz Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style id="dynamicPageSize"></style>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --bad-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sync-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-badge.online {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .sync-badge.online .dot { background: var(--ok); }
+
+    .sync-badge.error {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+      color: var(--bad);
+    }
+
+    .sync-badge.error .dot { background: var(--bad); }
+
+    /* Desktop Tabs */
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav .nav-btn {
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 7px 4px;
+    }
+
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Container & Views */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin: 3px 0 0;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .req { color: var(--bad); margin-left: 2px; }
+
+    .input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-row .input {
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: var(--surface-alt);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      margin-top: 5px;
+    }
+
+    /* Pills & Condition Selector */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .cond-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cond-btn {
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 11px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .cond-btn .cond-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .cond-btn[data-cond="Baik"] .cond-dot { background: var(--ok); }
+    .cond-btn[data-cond="Butuh Diperbaiki"] .cond-dot { background: var(--warn); }
+    .cond-btn[data-cond="Butuh Diganti"] .cond-dot { background: var(--bad); }
+
+    .cond-btn.active[data-cond="Baik"] {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .cond-btn.active[data-cond="Butuh Diperbaiki"] {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .cond-btn.active[data-cond="Butuh Diganti"] {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .damage-box {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      transition: all 0.2s;
+    }
+
+    .damage-box.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .damage-box.bad {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+    }
+
+    .inline-qty {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 8px;
+    }
+
+    /* Photo Compression Slots */
+    .profile-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .profile-chip {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .profile-chip strong { display: block; color: var(--text); font-size: 12.5px; }
+    .profile-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .profile-chip.active strong { color: var(--primary); }
+
+    .photo-slots {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .photo-slot {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .photo-slot.has-img {
+      border-style: solid;
+      border-color: var(--ok-border);
+      background: #fff;
+    }
+
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .photo-preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--text-soft);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 8px;
+      position: relative;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-stats {
+      font-size: 11.5px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); border-color: var(--text-soft); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-soft:hover { background: #dbeafe; }
+    .btn-danger { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-border); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-success { background: var(--ok); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .edit-banner.show { display: flex; }
+
+    /* Filters & Toolbar */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-selects {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .filter-selects select { font-size: 13px; padding: 8px 10px; }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Asset Cards */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .asset-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .asset-thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #eef2f6;
+      display: grid;
+      place-items: center;
+      color: var(--text-soft);
+      font-size: 12px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .asset-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-badges {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-loc { background: rgba(15, 23, 42, 0.82); color: #fff; }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-bad { background: var(--bad-soft); color: var(--bad); border: 1px solid var(--bad-border); }
+    .badge-cat { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .asset-body {
+      padding: 13px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .asset-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.4px;
+    }
+
+    .asset-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .asset-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .asset-note {
+      font-size: 12px;
+      background: var(--warn-soft);
+      color: #92400e;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--warn-border);
+      margin-top: 2px;
+    }
+
+    .asset-note.bad {
+      background: var(--bad-soft);
+      color: #991b1b;
+      border-color: var(--bad-border);
+    }
+
+    .asset-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .asset-actions .btn { padding: 7px 4px; font-size: 11.5px; }
+
+    /* Table View */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--text-soft);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .mini-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: block;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-soft);
+    }
+
+    .empty-state h3 { margin: 8px 0 6px; color: var(--text); font-size: 16px; }
+    .empty-state p { margin: 0 0 16px; font-size: 13.5px; }
+
+    /* Stats / Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Master List Items */
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .master-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      font-size: 13.5px;
+    }
+
+    .master-row strong { display: block; }
+    .master-row span { font-size: 11.5px; color: var(--text-soft); }
+
+    /* Collapsible details */
+    details.optional-section {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+    }
+
+    details.optional-section summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.optional-section summary::after {
+      content: '▾';
+      font-size: 14px;
+      transition: transform 0.15s;
+    }
+
+    details.optional-section[open] summary::after { transform: rotate(180deg); }
+    details.optional-section .form-grid { margin-top: 12px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-alt);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-body { padding: 16px 18px; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+    }
+
+    .detail-photos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .detail-photos img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kv-item {
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .kv-item span { display: block; font-size: 11px; color: var(--text-soft); font-weight: 600; }
+    .kv-item strong { font-size: 13px; color: var(--text); word-break: break-word; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      border-left: 3px solid var(--primary);
+      background: var(--surface-alt);
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+    }
+
+    /* Thermal Print Label */
+    .label-preview-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      background: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .thermal-label {
+      background: #fff;
+      color: #000;
+      border: 2px solid #000;
+      padding: 10px 12px;
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .thermal-label.size-50x30 { width: 240px; min-height: 144px; font-size: 10px; padding: 7px 8px; }
+    .thermal-label.size-76x50 { width: 304px; min-height: 200px; font-size: 11.5px; }
+    .thermal-label.size-76x100 { width: 304px; min-height: 360px; font-size: 13px; }
+    .thermal-label.size-76x150 { width: 304px; min-height: 520px; font-size: 14px; }
+
+    .tl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 4px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .tl-name {
+      font-weight: 800;
+      font-size: 1.25em;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .tl-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+      padding: 5px 0;
+      font-size: 0.92em;
+    }
+
+    .tl-meta strong { display: block; font-size: 0.8em; text-transform: uppercase; }
+    .tl-barcode { text-align: center; padding-top: 2px; }
+    .tl-barcode svg { width: 100%; height: 42px; display: block; }
+    .tl-code { font-weight: 800; letter-spacing: 1px; font-size: 1.05em; margin-top: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print Area (Hidden on screen) */
+    #printLabelArea { display: none; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 720px) {
+      body { padding-bottom: 24px; }
+      .desktop-nav { display: inline-flex; }
+      .mobile-nav { display: none; }
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .photo-slots { grid-template-columns: repeat(2, 1fr); }
+      .asset-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .split-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-photos { grid-template-columns: repeat(2, 1fr); }
+      .toast { bottom: 24px; }
+      .toolbar { grid-template-columns: 1fr auto; align-items: center; }
+    }
+
+    @media (min-width: 1024px) {
+      .asset-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; margin: 0; }
+      body > *:not(#printLabelArea) { display: none !important; }
+      #printLabelArea {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 2mm;
+      }
+      #printLabelArea .thermal-label {
+        box-shadow: none;
+        width: 100% !important;
+        min-height: auto !important;
+        border: 1.5px solid #000;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">MG</div>
+        <div class="brand-text">
+          <h1>Inventaris Furnitur</h1>
+          <span>Migoz Group • Asset Ops</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Menu utama">
+        <button class="nav-btn active" data-tab="input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Input Aset
+        </button>
+        <button class="nav-btn" data-tab="list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+          Daftar Aset (<span id="navCountDesktop">0</span>)
+        </button>
+        <button class="nav-btn" data-tab="summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          Ringkasan
+        </button>
+        <button class="nav-btn" data-tab="master">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .92 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51.92z"/></svg>
+          Master &amp; Sync
+        </button>
+      </nav>
+
+      <button class="sync-badge" id="syncStatusBtn" type="button" title="Atur sinkronisasi database">
+        <span class="dot"></span>
+        <span id="syncStatusText">Mode Lokal</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- VIEW: INPUT / EDIT -->
+    <section class="view active" id="view-input">
+      <div class="edit-banner" id="editBanner">
+        <span id="editBannerText">Sedang mengedit aset...</span>
+        <button type="button" class="btn btn-sm btn-outline" id="cancelEditBtn">Batal Edit</button>
+      </div>
+
+      <form id="assetForm" novalidate>
+        <!-- Card 1: Identitas Utama -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Identitas Aset Furnitur</h2>
+              <p class="card-subtitle">Kode otomatis mengikuti lokasi agar mudah dilacak &amp; diberi stiker.</p>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="fName">Nama Barang <span class="req">*</span></label>
+              <input class="input" id="fName" type="text" placeholder="Contoh: Meja Kerja Kayu 120 cm" required />
+            </div>
+
+            <div class="field">
+              <label for="fCode">Kode Aset <span class="req">*</span></label>
+              <div class="code-row">
+                <input class="input" id="fCode" type="text" placeholder="FRN-JH1-001" required />
+                <button type="button" class="btn btn-outline" id="regenCodeBtn" title="Buat kode otomatis baru">Auto</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fCategory">Kategori Furnitur</label>
+              <select id="fCategory"></select>
+            </div>
+
+            <div class="field">
+              <label for="fQty">Jumlah &amp; Satuan</label>
+              <div class="inline-qty">
+                <input class="input" id="fQty" type="number" min="1" step="1" value="1" />
+                <select id="fUnit">
+                  <option value="Unit">Unit</option>
+                  <option value="Set">Set</option>
+                  <option value="Pcs">Pcs</option>
+                  <option value="Pasang">Pasang</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Lokasi & PIC -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Lokasi &amp; Penanggung Jawab</h2>
+              <p class="card-subtitle">Tentukan gedung penempatan, ruangan spesifik, dan atasan pemilik aset.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Lokasi Gedung / Gudang <span class="req">*</span></label>
+              <div class="pill-group" id="locationPills"></div>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="fSubLocation">Sub-Lokasi / Ruangan</label>
+                <input class="input" id="fSubLocation" type="text" placeholder="Contoh: Lt. 2 Ruang Meeting, Lobby, Area CS" list="subLocSuggestions" />
+                <datalist id="subLocSuggestions">
+                  <option value="Lobby / Resepsionis"></option>
+                  <option value="Ruang Meeting"></option>
+                  <option value="Ruang Kerja / CS"></option>
+                  <option value="Ruang Admin &amp; HR"></option>
+                  <option value="Area Live Streaming"></option>
+                  <option value="Pantry / Dapur"></option>
+                  <option value="Area Packing"></option>
+                  <option value="Rak A - Gudang"></option>
+                  <option value="Rak B - Gudang"></option>
+                </datalist>
+              </div>
+
+              <div class="field">
+                <label for="fPic">Atasan Penanggung Jawab (PIC) <span class="req">*</span></label>
+                <div class="code-row">
+                  <select id="fPic" required></select>
+                  <button type="button" class="btn btn-outline" id="quickAddPicBtn" title="Tambah PIC baru">+ PIC</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Kondisi -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Kondisi Aset</h2>
+              <p class="card-subtitle">Catatan kerusakan otomatis disorot bila butuh perbaikan atau penggantian.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="cond-grid" id="conditionBtns">
+              <button type="button" class="cond-btn active" data-cond="Baik">
+                <span class="cond-dot"></span>
+                Baik
+              </button>
+              <button type="button" class="cond-btn" data-cond="Butuh Diperbaiki">
+                <span class="cond-dot"></span>
+                Butuh Diperbaiki
+              </button>
+              <button type="button" class="cond-btn" data-cond="Butuh Diganti">
+                <span class="cond-dot"></span>
+                Butuh Diganti
+              </button>
+            </div>
+
+            <div class="damage-box" id="damageBox">
+              <div class="field">
+                <label for="fCondNote" id="condNoteLabel">Catatan Kondisi (Opsional)</label>
+                <textarea id="fCondNote" placeholder="Contoh: Engsel pintu lemari kendor, kaki kursi goyang, atau noda di jok sofa..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Kompresi Foto Otomatis -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Foto Aset (Kompresi Otomatis)</h2>
+              <p class="card-subtitle">Foto dikecilkan langsung di browser sebelum disimpan agar database tetap ringan.</p>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Profil Kompresi</label>
+            <div class="profile-row" id="compressionProfiles">
+              <button type="button" class="profile-chip" data-profile="hemat">
+                <strong>Hemat DB</strong>
+                <span>640px • ~15–35 KB</span>
+              </button>
+              <button type="button" class="profile-chip active" data-profile="seimbang">
+                <strong>Seimbang</strong>
+                <span>960px • ~40–80 KB</span>
+              </button>
+              <button type="button" class="profile-chip" data-profile="detail">
+                <strong>Detail</strong>
+                <span>1280px • ~80–150 KB</span>
+              </button>
+            </div>
+            <div class="hint" id="formatHint">Format otomatis: memeriksa dukungan WebP...</div>
+          </div>
+
+          <div class="photo-slots">
+            <!-- Slot 0 -->
+            <div class="photo-slot" id="slotBox0">
+              <div class="slot-head">
+                <span>1. Foto Utama (Tampak Penuh)</span>
+                <button type="button" class="btn btn-sm btn-danger" id="removePhoto0" style="display:none; padding:4px 8px;">Hapus</button>
+              </div>
+              <div class="photo-preview" id="preview0">Belum ada foto</div>
+              <div class="photo-stats" id="stats0" style="display:none;"></div>
+              <div class="photo-actions">
+                <label class="btn btn-sm btn-soft" style="flex:1; margin:0; cursor:pointer;">
+                  Kamera
+                  <input type="file" accept="image/*" capture="environment" data-slot="0" class="photo-input" hidden />
+                </label>
+                <label class="btn btn-sm btn-outline" style="flex:1; margin:0; cursor:pointer;">
+                  Galeri / File
+                  <input type="file" accept="image/*" data-slot="0" class="photo-input" hidden />
+                </label>
+              </div>
+            </div>
+
+            <!-- Slot 1 -->
+            <div class="photo-slot" id="slotBox1">
+              <div class="slot-head">
+                <span>2. Foto Detail / Kerusakan</span>
+                <button type="button" class="btn btn-sm btn-danger" id="removePhoto1" style="display:none; padding:4px 8px;">Hapus</button>
+              </div>
+              <div class="photo-preview" id="preview1">Opsional (stiker, merek, atau bagian rusak)</div>
+              <div class="photo-stats" id="stats1" style="display:none;"></div>
+              <div class="photo-actions">
+                <label class="btn btn-sm btn-soft" style="flex:1; margin:0; cursor:pointer;">
+                  Kamera
+                  <input type="file" accept="image/*" capture="environment" data-slot="1" class="photo-input" hidden />
+                </label>
+                <label class="btn btn-sm btn-outline" style="flex:1; margin:0; cursor:pointer;">
+                  Galeri / File
+                  <input type="file" accept="image/*" data-slot="1" class="photo-input" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Spesifikasi Tambahan Furnitur (Opsional) -->
+        <div class="card">
+          <details class="optional-section" id="extraDetails">
+            <summary>Spesifikasi Furnitur &amp; Data Pembelian (Opsional)</summary>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="fMaterial">Material Utama</label>
+                <select id="fMaterial">
+                  <option value="">-- Pilih Material --</option>
+                  <option value="Kayu Solid">Kayu Solid</option>
+                  <option value="MDF / Particle Board">MDF / Particle Board</option>
+                  <option value="Besi / Metal">Besi / Metal</option>
+                  <option value="Plastik / Fiber">Plastik / Fiber</option>
+                  <option value="Kaca">Kaca</option>
+                  <option value="Kain / Busa / Kulit Sintetis">Kain / Busa / Kulit Sintetis</option>
+                  <option value="Kombinasi">Kombinasi (Kayu + Besi, dll.)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fColor">Warna Dominan</label>
+                <input class="input" id="fColor" type="text" placeholder="Contoh: Cokelat Tua, Hitam, Putih" />
+              </div>
+
+              <div class="field">
+                <label for="fDimension">Dimensi (P × L × T cm)</label>
+                <input class="input" id="fDimension" type="text" placeholder="Contoh: 120 × 60 × 75 cm" />
+              </div>
+
+              <div class="field">
+                <label for="fBrand">Merek / Tipe</label>
+                <input class="input" id="fBrand" type="text" placeholder="Contoh: Informa, Olympic, Custom" />
+              </div>
+
+              <div class="field">
+                <label for="fPurchaseDate">Tanggal Perolehan / Masuk</label>
+                <input class="input" id="fPurchaseDate" type="date" />
+              </div>
+
+              <div class="field">
+                <label for="fPrice">Estimasi Harga Satuan (Rp)</label>
+                <input class="input" id="fPrice" type="number" min="0" step="1000" placeholder="Contoh: 750000" />
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="fVendor">Vendor / Toko / No. Nota / Garansi</label>
+                <input class="input" id="fVendor" type="text" placeholder="Contoh: Mitra10 Solo • Nota #123 • Garansi s.d. Des 2027" />
+              </div>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary" id="saveAssetBtn" style="flex: 2; min-width: 180px;">
+              Simpan Aset
+            </button>
+            <button type="button" class="btn btn-outline" id="resetFormBtn" style="flex: 1; min-width: 120px;">
+              Reset Form
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW: DAFTAR ASET -->
+    <section class="view" id="view-list">
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="searchInput" type="search" placeholder="Cari nama barang, kode, ruangan, PIC, merek..." />
+          <div class="toolbar-row">
+            <div class="view-toggle">
+              <button type="button" class="active" data-layout="grid">Grid</button>
+              <button type="button" data-layout="table">Tabel</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" id="goInputBtn">+ Tambah</button>
+          </div>
+        </div>
+
+        <div class="filter-selects">
+          <select id="filterLoc">
+            <option value="">Semua Lokasi</option>
+          </select>
+          <select id="filterCond">
+            <option value="">Semua Kondisi</option>
+            <option value="Baik">Baik</option>
+            <option value="Butuh Diperbaiki">Butuh Diperbaiki</option>
+            <option value="Butuh Diganti">Butuh Diganti</option>
+          </select>
+          <select id="filterCat">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+
+        <div class="hint" id="listCounter" style="margin-top: 10px;">Menampilkan 0 aset</div>
+      </div>
+
+      <div id="assetListContainer"></div>
+    </section>
+
+    <!-- VIEW: RINGKASAN -->
+    <section class="view" id="view-summary">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Distribusi per Lokasi</h2>
+              <p class="card-subtitle">Jumlah item (dan total unit) di tiap gedung / gudang.</p>
+            </div>
+          </div>
+          <div class="bar-list" id="locChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Distribusi per Kategori</h2>
+              <p class="card-subtitle">Komposisi jenis furnitur yang tercatat.</p>
+            </div>
+          </div>
+          <div class="bar-list" id="catChart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ekspor &amp; Backup Data</h2>
+            <p class="card-subtitle">CSV siap dibuka di Excel/Google Sheets (UTF-8 BOM). JSON menyimpan seluruh data termasuk foto terkompres.</p>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn btn-success" id="exportCsvBtn">Export CSV (Excel)</button>
+          <button type="button" class="btn btn-primary" id="backupJsonBtn">Backup JSON</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            Restore JSON
+            <input type="file" id="restoreJsonInput" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger" id="clearAllBtn">Kosongkan Data Lokal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: MASTER & SYNC -->
+    <section class="view" id="view-master">
+      <div class="split-grid">
+        <!-- Master PIC -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Master PIC / Atasan</h2>
+              <p class="card-subtitle">Daftar penanggung jawab aset di dropdown input.</p>
+            </div>
+          </div>
+          <div class="form-grid" style="grid-template-columns: 1fr 1fr auto; align-items: end; gap: 8px;">
+            <div class="field">
+              <label for="newPicName">Nama</label>
+              <input class="input" id="newPicName" type="text" placeholder="Nama PIC" />
+            </div>
+            <div class="field">
+              <label for="newPicRole">Jabatan / Divisi</label>
+              <input class="input" id="newPicRole" type="text" placeholder="Contoh: HR SPV" />
+            </div>
+            <button type="button" class="btn btn-primary" id="addPicBtn">Tambah</button>
+          </div>
+          <div class="chip-list" id="picList"></div>
+        </div>
+
+        <!-- Master Kategori -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Master Kategori Furnitur</h2>
+              <p class="card-subtitle">Sesuaikan jenis furnitur sesuai kebutuhan gudang &amp; kantor.</p>
+            </div>
+          </div>
+          <div class="code-row">
+            <input class="input" id="newCatInput" type="text" placeholder="Contoh: Backdrop / Partisi" />
+            <button type="button" class="btn btn-primary" id="addCatBtn">Tambah</button>
+          </div>
+          <div class="chip-list" id="catList"></div>
+        </div>
+      </div>
+
+      <!-- Firebase Firestore Sync -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sinkronisasi Firebase Firestore (Opsional)</h2>
+            <p class="card-subtitle">Biarkan kosong untuk mode LocalStorage. Tempel objek <code>firebaseConfig</code> dari Firebase Console untuk sinkronisasi real-time ke koleksi <code>inventaris_furnitur</code>.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fbConfigInput">Firebase Config (JSON atau snippet JS)</label>
+          <textarea id="fbConfigInput" style="min-height:130px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "projek-anda.firebaseapp.com",
+  "projectId": "projek-anda",
+  "appId": "1:123456:web:abcdef"
+}'></textarea>
+        </div>
+
+        <div class="hint" id="fbStatusMsg" style="margin-top:8px;">Status: Belum terhubung (berjalan di Mode Lokal).</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-primary" id="connectFbBtn">Hubungkan &amp; Sync</button>
+          <button type="button" class="btn btn-outline" id="pushLocalToFbBtn" disabled>Unggah Data Lokal ke Cloud</button>
+          <button type="button" class="btn btn-danger" id="disconnectFbBtn" disabled>Putuskan</button>
+        </div>
+        <div class="hint" style="margin-top:10px;">
+          Catatan keamanan: atur Firestore Rules sesuai kebutuhan internal Migoz Group agar tidak sembarang orang bisa menulis/menghapus dokumen.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Menu navigasi bawah">
+    <button class="nav-btn active" data-tab="input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Input</span>
+    </button>
+    <button class="nav-btn" data-tab="list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      <span>Aset (<span id="navCountMobile">0</span>)</span>
+    </button>
+    <button class="nav-btn" data-tab="summary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Ringkas</span>
+    </button>
+    <button class="nav-btn" data-tab="master">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .92 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51.92z"/></svg>
+      <span>Master</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Detail Aset -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detailTitle">Detail Aset</h3>
+        <button class="modal-close" type="button" data-close="detailModal">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-foot" id="detailFoot"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Mutasi Lokasi -->
+  <div class="modal-backdrop" id="moveModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Mutasi Lokasi Aset</h3>
+        <button class="modal-close" type="button" data-close="moveModal">&times;</button>
+      </div>
+      <form id="moveForm">
+        <div class="modal-body">
+          <p id="moveInfo" style="margin:0 0 12px; font-size:13.5px; color:var(--text-muted);"></p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="moveToLoc">Lokasi Tujuan</label>
+              <select id="moveToLoc" required></select>
+            </div>
+            <div class="field">
+              <label for="moveToSub">Sub-Lokasi / Ruangan Baru</label>
+              <input class="input" id="moveToSub" type="text" placeholder="Contoh: Ruang Meeting Lt. 2" />
+            </div>
+            <div class="field">
+              <label for="moveBy">Dicatat oleh</label>
+              <input class="input" id="moveBy" type="text" value="Ahmad" />
+            </div>
+            <div class="field">
+              <label for="moveNote">Alasan / Catatan Mutasi</label>
+              <input class="input" id="moveNote" type="text" placeholder="Contoh: Rotasi meja untuk tim CS" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="moveModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Mutasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cetak Label Thermal -->
+  <div class="modal-backdrop" id="labelModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3>Cetak Stiker Label Thermal</h3>
+        <button class="modal-close" type="button" data-close="labelModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="labelSizeSelect">Ukuran Kertas Thermal</label>
+          <select id="labelSizeSelect">
+            <option value="50x30">50 × 30 mm (Stiker kecil)</option>
+            <option value="76x50" selected>76 × 50 mm (Stiker sedang)</option>
+            <option value="76x100">76 × 100 mm (Resi pendek)</option>
+            <option value="76x150">76 × 150 mm (Resi standar)</option>
+          </select>
+        </div>
+        <div class="label-preview-box" id="labelPreviewBox"></div>
+        <div class="hint" style="margin-top:8px;">
+          Saat jendela cetak terbuka, atur margin ke <strong>None / 0 mm</strong> dan skala <strong>100%</strong>. Barcode memakai standar Code-39 agar bisa dipindai scanner.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="labelModal">Tutup</button>
+        <button type="button" class="btn btn-primary" id="printLabelBtn">Cetak Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Container -->
+  <div id="printLabelArea"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ---------- Constants & Storage Keys ----------
+      const STORAGE_KEYS = {
+        assets: 'mg_furnitur_assets_v1',
+        pics: 'mg_furnitur_pics_v1',
+        cats: 'mg_furnitur_cats_v1',
+        fbConfig: 'mg_furnitur_fb_config_v1',
+        profile: 'mg_furnitur_comp_profile_v1'
+      };
+
+      const LOCATIONS = [
+        { code: 'JH1', prefix: 'JH1', label: 'JH1' },
+        { code: 'JH2', prefix: 'JH2', label: 'JH2' },
+        { code: 'JH3', prefix: 'JH3', label: 'JH3' },
+        { code: 'JH4', prefix: 'JH4', label: 'JH4' },
+        { code: 'JH5', prefix: 'JH5', label: 'JH5' },
+        { code: 'Gudang Storage', prefix: 'GDG', label: 'Gudang Storage' }
+      ];
+
+      const DEFAULT_PICS = [
+        { name: 'Pradite Nimas Ayu A', role: 'HR SPV' },
+        { name: 'Mas Arvian', role: 'Manajemen / PIC' },
+        { name: 'Mas Andie', role: 'Operasional / PIC' },
+        { name: 'Mba Ulfa', role: 'Divisi / PIC' },
+        { name: 'Mas Rama', role: 'Divisi / PIC' },
+        { name: 'Mba Catur', role: 'Admin CS' }
+      ];
+
+      const DEFAULT_CATS = [
+        'Meja',
+        'Kursi',
+        'Rak & Lemari',
+        'Sofa & Lounge',
+        'Partisi / Backdrop',
+        'Papan Tulis / Display',
+        'Lainnya'
+      ];
+
+      const COMPRESS_PROFILES = {
+        hemat: { label: 'Hemat DB', maxDim: 640, quality: 0.55 },
+        seimbang: { label: 'Seimbang', maxDim: 960, quality: 0.72 },
+        detail: { label: 'Detail', maxDim: 1280, quality: 0.82 }
+      };
+
+      const CODE39_MAP = {
+        '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
+        '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
+        '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+        'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
+        'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
+        'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+        'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
+        'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
+        'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+        '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn'
+      };
+
+      // ---------- State ----------
+      let assets = [];
+      let pics = [];
+      let cats = [];
+      let currentTab = 'input';
+      let listLayout = 'grid';
+      let selectedLocation = 'JH1';
+      let selectedCondition = 'Baik';
+      let selectedProfile = 'seimbang';
+      let editingId = null;
+      let moveTargetId = null;
+      let labelTargetId = null;
+      let photoDraft = [null, null]; // { dataUrl, origSize, compSize, mime, width, height }
+      let bestMime = 'image/jpeg';
+
+      // Firebase runtime
+      let fbApp = null;
+      let fbDb = null;
+      let fbUnsub = null;
+      let fbConnected = false;
+
+      // ---------- Helpers ----------
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (b < 1024) return `${b} B`;
+        if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+        return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatRupiah(num) {
+        const n = Number(num) || 0;
+        if (!n) return '-';
+        return 'Rp ' + n.toLocaleString('id-ID');
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '-';
+        try {
+          return new Date(iso).toLocaleString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch {
+          return iso;
+        }
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return '-';
+        try {
+          return new Date(iso).toLocaleDateString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+        } catch {
+          return iso;
+        }
+      }
+
+      function uid() {
+        return 'ast_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      let toastTimer = null;
+      function showToast(msg, ms = 2600) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveLocal(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+          return true;
+        } catch (err) {
+          showToast('Penyimpanan browser penuh! Hapus aset lama atau aktifkan Firestore.', 4200);
+          return false;
+        }
+      }
+
+      function detectWebP() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 4; c.height = 4;
+          const out = c.toDataURL('image/webp');
+          bestMime = out.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+        } catch {
+          bestMime = 'image/jpeg';
+        }
+        const label = bestMime === 'image/webp' ? 'WebP (ukuran paling kecil)' : 'JPEG (fallback browser)';
+        $('formatHint').textContent = `Format otomatis: ${label}`;
+      }
+
+      function generateCode(locCode) {
+        const loc = LOCATIONS.find(l => l.code === locCode) || LOCATIONS[0];
+        const prefix = `FRN-${loc.prefix}-`;
+        let maxNum = 0;
+        assets.forEach(a => {
+          if (typeof a.code === 'string' && a.code.startsWith(prefix)) {
+            const num = parseInt(a.code.slice(prefix.length), 10);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
+          }
+        });
+        return prefix + String(maxNum + 1).padStart(3, '0');
+      }
+
+      function estimateDataUrlBytes(dataUrl) {
+        const comma = dataUrl.indexOf(',');
+        if (comma === -1) return 0;
+        const base64 = dataUrl.slice(comma + 1);
+        const padding = (base64.endsWith('==') ? 2 : (base64.endsWith('=') ? 1 : 0));
+        return Math.max(0, Math.floor(base64.length * 0.75) - padding);
+      }
+
+      async function compressImage(file, profileKey) {
+        const prof = COMPRESS_PROFILES[profileKey] || COMPRESS_PROFILES.seimbang;
+        const img = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+          reader.onload = () => {
+            const im = new Image();
+            im.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+            im.onload = () => resolve(im);
+            im.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        let { naturalWidth: w, naturalHeight: h } = img;
+        const maxSide = Math.max(w, h);
+        if (maxSide > prof.maxDim) {
+          const scale = prof.maxDim / maxSide;
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let dataUrl = canvas.toDataURL(bestMime, prof.quality);
+        if (bestMime === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', prof.quality);
+        }
+        const compSize = estimateDataUrlBytes(dataUrl);
+
+        return {
+          dataUrl,
+          origSize: file.size || compSize,
+          compSize,
+          mime: dataUrl.slice(5, dataUrl.indexOf(';')),
+          width: w,
+          height: h
+        };
+      }
+
+      function buildCode39Svg(text) {
+        const clean = String(text || '')
+          .toUpperCase()
+          .replace(/[^0-9A-Z\-. ]/g, '');
+        const full = `*${clean}*`;
+        const n = 2;
+        const w = 5;
+        const h = 48;
+        let x = 8;
+        const rects = [];
+
+        for (let i = 0; i < full.length; i++) {
+          const pat = CODE39_MAP[full[i]];
+          if (!pat) continue;
+          for (let j = 0; j < pat.length; j++) {
+            const width = pat[j] === 'w' ? w : n;
+            if (j % 2 === 0) {
+              rects.push(`<rect x="${x}" y="0" width="${width}" height="${h}" fill="#000"/>`);
+            }
+            x += width;
+          }
+          x += n; // inter-character gap
+        }
+        const totalW = x + 8;
+        return `<svg viewBox="0 0 ${totalW} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
+      }
+
+      function getConditionBadgeClass(cond) {
+        if (cond === 'Baik') return 'badge-ok';
+        if (cond === 'Butuh Diperbaiki') return 'badge-warn';
+        return 'badge-bad';
+      }
+
+      // ---------- Init Data ----------
+      function initData() {
+        assets = loadJson(STORAGE_KEYS.assets, []);
+        pics = loadJson(STORAGE_KEYS.pics, null);
+        if (!Array.isArray(pics) || !pics.length) {
+          pics = [...DEFAULT_PICS];
+          saveLocal(STORAGE_KEYS.pics, pics);
+        }
+        cats = loadJson(STORAGE_KEYS.cats, null);
+        if (!Array.isArray(cats) || !cats.length) {
+          cats = [...DEFAULT_CATS];
+          saveLocal(STORAGE_KEYS.cats, cats);
+        }
+        const savedProf = localStorage.getItem(STORAGE_KEYS.profile);
+        if (savedProf && COMPRESS_PROFILES[savedProf]) {
+          selectedProfile = savedProf;
+        }
+      }
+
+      // ---------- UI Renderers ----------
+      function updateCounters() {
+        $('navCountDesktop').textContent = assets.length;
+        $('navCountMobile').textContent = assets.length;
+      }
+
+      function renderLocationPills() {
+        const html = LOCATIONS.map(l =>
+          `<button type="button" class="pill-btn ${selectedLocation === l.code ? 'active' : ''}" data-loc="${escapeHtml(l.code)}">${escapeHtml(l.label)}</button>`
+        ).join('');
+        $('locationPills').innerHTML = html;
+
+        // Move modal & list filter dropdowns
+        const filterVal = $('filterLoc').value;
+        $('filterLoc').innerHTML = `<option value="">Semua Lokasi</option>` +
+          LOCATIONS.map(l => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.label)}</option>`).join('');
+        $('filterLoc').value = filterVal;
+
+        $('moveToLoc').innerHTML = LOCATIONS.map(l =>
+          `<option value="${escapeHtml(l.code)}">${escapeHtml(l.label)}</option>`
+        ).join('');
+      }
+
+      function renderPicSelects() {
+        const current = $('fPic').value;
+        $('fPic').innerHTML = pics.map(p => {
+          const val = p.role ? `${p.name} (${p.role})` : p.name;
+          return `<option value="${escapeHtml(val)}">${escapeHtml(val)}</option>`;
+        }).join('');
+        if (current && [...$('fPic').options].some(o => o.value === current)) {
+          $('fPic').value = current;
+        }
+
+        // Master list
+        $('picList').innerHTML = pics.map((p, idx) => `
+          <div class="master-row">
+            <div>
+              <strong>${escapeHtml(p.name)}</strong>
+              <span>${escapeHtml(p.role || 'Tanpa jabatan')}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" data-del-pic="${idx}">Hapus</button>
+          </div>
+        `).join('');
+      }
+
+      function renderCategorySelects() {
+        const curForm = $('fCategory').value;
+        $('fCategory').innerHTML = cats.map(c =>
+          `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+        ).join('');
+        if (curForm && cats.includes(curForm)) $('fCategory').value = curForm;
+
+        const curFilter = $('filterCat').value;
+        $('filterCat').innerHTML = `<option value="">Semua Kategori</option>` +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        $('filterCat').value = curFilter;
+
+        $('catList').innerHTML = cats.map((c, idx) => `
+          <div class="master-row">
+            <strong>${escapeHtml(c)}</strong>
+            <button type="button" class="btn btn-sm btn-danger" data-del-cat="${idx}">Hapus</button>
+          </div>
+        `).join('');
+      }
+
+      function syncConditionUI() {
+        document.querySelectorAll('#conditionBtns .cond-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cond === selectedCondition);
+        });
+        const box = $('damageBox');
+        const lbl = $('condNoteLabel');
+        box.classList.remove('warn', 'bad');
+        if (selectedCondition === 'Butuh Diperbaiki') {
+          box.classList.add('warn');
+          lbl.innerHTML = 'Detail Kerusakan / Perbaikan <span class="req">*</span>';
+        } else if (selectedCondition === 'Butuh Diganti') {
+          box.classList.add('bad');
+          lbl.innerHTML = 'Alasan Penggantian <span class="req">*</span>';
+        } else {
+          lbl.textContent = 'Catatan Kondisi (Opsional)';
+        }
+      }
+
+      function syncProfileUI() {
+        document.querySelectorAll('#compressionProfiles .profile-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.profile === selectedProfile);
+        });
+      }
+
+      function renderPhotoSlot(slotIdx) {
+        const item = photoDraft[slotIdx];
+        const box = $(`slotBox${slotIdx}`);
+        const prev = $(`preview${slotIdx}`);
+        const stats = $(`stats${slotIdx}`);
+        const rem = $(`removePhoto${slotIdx}`);
+
+        if (item && item.dataUrl) {
+          box.classList.add('has-img');
+          prev.innerHTML = `<img src="${item.dataUrl}" alt="Foto ${slotIdx + 1}" />`;
+          const pct = item.origSize > 0
+            ? Math.max(0, Math.round((1 - item.compSize / item.origSize) * 100))
+            : 0;
+          stats.style.display = 'block';
+          stats.textContent = `${formatBytes(item.origSize)} → ${formatBytes(item.compSize)} (hemat ${pct}%) • ${item.width}×${item.height}px`;
+          rem.style.display = 'inline-flex';
+        } else {
+          box.classList.remove('has-img');
+          prev.textContent = slotIdx === 0 ? 'Belum ada foto' : 'Opsional (stiker, merek, atau bagian rusak)';
+          stats.style.display = 'none';
+          rem.style.display = 'none';
+        }
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        $(`view-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'list') renderAssetList();
+        if (tab === 'summary') renderSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function resetForm() {
+        editingId = null;
+        $('assetForm').reset();
+        $('editBanner').classList.remove('show');
+        $('saveAssetBtn').textContent = 'Simpan Aset';
+        selectedLocation = 'JH1';
+        selectedCondition = 'Baik';
+        photoDraft = [null, null];
+        renderLocationPills();
+        syncConditionUI();
+        renderPhotoSlot(0);
+        renderPhotoSlot(1);
+        $('fQty').value = 1;
+        $('fUnit').value = 'Unit';
+        $('fCode').value = generateCode(selectedLocation);
+        $('extraDetails').open = false;
+      }
+
+      function startEditAsset(id) {
+        const a = assets.find(x => x.id === id);
+        if (!a) return;
+        editingId = a.id;
+        $('editBanner').classList.add('show');
+        $('editBannerText').textContent = `Edit aset: ${a.code} — ${a.name}`;
+        $('saveAssetBtn').textContent = 'Perbarui Aset';
+
+        $('fName').value = a.name || '';
+        $('fCode').value = a.code || '';
+        if (a.category && !cats.includes(a.category)) {
+          cats.push(a.category);
+          saveLocal(STORAGE_KEYS.cats, cats);
+          renderCategorySelects();
+        }
+        $('fCategory').value = a.category || cats[0];
+        $('fQty').value = a.qty || 1;
+        $('fUnit').value = a.unit || 'Unit';
+        selectedLocation = a.location || 'JH1';
+        renderLocationPills();
+        $('fSubLocation').value = a.subLocation || '';
+
+        if (a.pic && ![...$('fPic').options].some(o => o.value === a.pic)) {
+          pics.push({ name: a.pic, role: '' });
+          saveLocal(STORAGE_KEYS.pics, pics);
+          renderPicSelects();
+        }
+        $('fPic').value = a.pic || '';
+
+        selectedCondition = a.condition || 'Baik';
+        syncConditionUI();
+        $('fCondNote').value = a.conditionNote || '';
+
+        photoDraft = [
+          a.photos?.[0] ? { ...a.photos[0] } : null,
+          a.photos?.[1] ? { ...a.photos[1] } : null
+        ];
+        renderPhotoSlot(0);
+        renderPhotoSlot(1);
+
+        $('fMaterial').value = a.material || '';
+        $('fColor').value = a.color || '';
+        $('fDimension').value = a.dimension || '';
+        $('fBrand').value = a.brand || '';
+        $('fPurchaseDate').value = a.purchaseDate || '';
+        $('fPrice').value = a.price || '';
+        $('fVendor').value = a.vendor || '';
+
+        $('extraDetails').open = Boolean(a.material || a.color || a.dimension || a.brand || a.purchaseDate || a.price || a.vendor);
+        switchTab('input');
+      }
+
+      // ---------- Render Asset List ----------
+      function getFilteredAssets() {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const fLoc = $('filterLoc').value;
+        const fCond = $('filterCond').value;
+        const fCat = $('filterCat').value;
+
+        return assets
+          .filter(a => {
+            if (fLoc && a.location !== fLoc) return false;
+            if (fCond && a.condition !== fCond) return false;
+            if (fCat && a.category !== fCat) return false;
+            if (q) {
+              const hay = [
+                a.name, a.code, a.category, a.location, a.subLocation,
+                a.pic, a.condition, a.conditionNote, a.brand, a.material, a.color
+              ].join(' ').toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+      }
+
+      function renderAssetList() {
+        updateCounters();
+        const list = getFilteredAssets();
+        $('listCounter').textContent = `Menampilkan ${list.length} dari ${assets.length} aset`;
+        const container = $('assetListContainer');
+
+        if (!assets.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>Belum ada aset furnitur</h3>
+              <p>Mulai input dari tab Input Aset, atau muat 3 contoh data untuk mencoba filter, mutasi, dan cetak label thermal.</p>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="emptyGoInput">Input Aset Pertama</button>
+                <button type="button" class="btn btn-outline" id="loadSampleBtn">Muat Contoh Data</button>
+              </div>
+            </div>
+          `;
+          $('emptyGoInput').onclick = () => switchTab('input');
+          $('loadSampleBtn').onclick = loadSampleData;
+          return;
+        }
+
+        if (!list.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>Tidak ada hasil cocok</h3>
+              <p>Ubah kata kunci pencarian atau reset filter lokasi/kondisi.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (listLayout === 'table') {
+          container.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Foto</th>
+                    <th>Kode &amp; Nama</th>
+                    <th>Lokasi</th>
+                    <th>Kondisi</th>
+                    <th>PIC</th>
+                    <th>Qty</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(a => {
+                    const thumb = a.photos?.[0]?.dataUrl
+                      ? `<img class="mini-thumb" src="${a.photos[0].dataUrl}" alt="${escapeHtml(a.name)}" />`
+                      : `<div class="mini-thumb" style="display:grid;place-items:center;font-size:10px;color:#64748b;">No Img</div>`;
+                    return `
+                      <tr>
+                        <td>${thumb}</td>
+                        <td>
+                          <div class="asset-code">${escapeHtml(a.code)}</div>
+                          <strong>${escapeHtml(a.name)}</strong>
+                          <div style="font-size:11.5px;color:#64748b;">${escapeHtml(a.category || '-')}</div>
+                        </td>
+                        <td>
+                          <strong>${escapeHtml(a.location)}</strong>
+                          <div style="font-size:11.5px;color:#64748b;">${escapeHtml(a.subLocation || '-')}</div>
+                        </td>
+                        <td><span class="badge ${getConditionBadgeClass(a.condition)}">${escapeHtml(a.condition)}</span></td>
+                        <td style="font-size:12px;">${escapeHtml(a.pic || '-')}</td>
+                        <td>${escapeHtml(a.qty || 1)} ${escapeHtml(a.unit || 'Unit')}</td>
+                        <td>
+                          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm btn-outline" data-act="detail" data-id="${escapeHtml(a.id)}">Detail</button>
+                            <button type="button" class="btn btn-sm btn-soft" data-act="move" data-id="${escapeHtml(a.id)}">Mutasi</button>
+                            <button type="button" class="btn btn-sm btn-outline" data-act="label" data-id="${escapeHtml(a.id)}">Label</button>
+                            <button type="button" class="btn btn-sm btn-outline" data-act="edit" data-id="${escapeHtml(a.id)}">Edit</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `<div class="asset-grid">
+          ${list.map(a => {
+            const imgHtml = a.photos?.[0]?.dataUrl
+              ? `<img src="${a.photos[0].dataUrl}" alt="${escapeHtml(a.name)}" loading="lazy" />`
+              : `<span>Tidak ada foto</span>`;
+            const noteHtml = a.conditionNote
+              ? `<div class="asset-note ${a.condition === 'Butuh Diganti' ? 'bad' : ''}">${escapeHtml(a.conditionNote)}</div>`
+              : '';
+            return `
+              <article class="asset-card">
+                <div class="asset-thumb" data-act="detail" data-id="${escapeHtml(a.id)}">
+                  ${imgHtml}
+                  <div class="thumb-badges">
+                    <span class="badge badge-loc">${escapeHtml(a.location)}</span>
+                    <span class="badge ${getConditionBadgeClass(a.condition)}">${escapeHtml(a.condition)}</span>
+                  </div>
+                </div>
+                <div class="asset-body">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class="asset-code">${escapeHtml(a.code)}</span>
+                    <span class="badge badge-cat">${escapeHtml(a.category || 'Furnitur')} • ${escapeHtml(a.qty || 1)} ${escapeHtml(a.unit || 'Unit')}</span>
+                  </div>
+                  <h3 class="asset-name">${escapeHtml(a.name)}</h3>
+                  <div class="asset-meta">
+                    <span>Ruangan: <strong>${escapeHtml(a.subLocation || '-')}</strong></span>
+                    <span>PIC: <strong>${escapeHtml(a.pic || '-')}</strong></span>
+                  </div>
+                  ${noteHtml}
+                </div>
+                <div class="asset-actions">
+                  <button type="button" class="btn btn-outline" data-act="detail" data-id="${escapeHtml(a.id)}">Detail</button>
+                  <button type="button" class="btn btn-soft" data-act="move" data-id="${escapeHtml(a.id)}">Mutasi</button>
+                  <button type="button" class="btn btn-outline" data-act="label" data-id="${escapeHtml(a.id)}">Label</button>
+                  <button type="button" class="btn btn-outline" data-act="edit" data-id="${escapeHtml(a.id)}">Edit</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>`;
+      }
+
+      // ---------- Summary Dashboard ----------
+      function renderSummary() {
+        const totalItems = assets.length;
+        const totalUnits = assets.reduce((s, a) => s + (Number(a.qty) || 1), 0);
+        const countOk = assets.filter(a => a.condition === 'Baik').length;
+        const countWarn = assets.filter(a => a.condition === 'Butuh Diperbaiki').length;
+        const countBad = assets.filter(a => a.condition === 'Butuh Diganti').length;
+        const totalValue = assets.reduce((s, a) => s + ((Number(a.price) || 0) * (Number(a.qty) || 1)), 0);
+
+        let origBytes = 0;
+        let compBytes = 0;
+        let photoCount = 0;
+        assets.forEach(a => {
+          (a.photos || []).forEach(p => {
+            if (p && p.dataUrl) {
+              photoCount++;
+              origBytes += Number(p.origSize) || 0;
+              compBytes += Number(p.compSize) || 0;
+            }
+          });
+        });
+        const savedBytes = Math.max(0, origBytes - compBytes);
+        const savedPct = origBytes > 0 ? Math.round((savedBytes / origBytes) * 100) : 0;
+
+        $('kpiGrid').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Total Aset Tercatat</div>
+            <div class="kpi-val">${totalItems}</div>
+            <div class="kpi-sub">${totalUnits} total unit / set</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Kondisi Baik</div>
+            <div class="kpi-val" style="color:var(--ok);">${countOk}</div>
+            <div class="kpi-sub">${totalItems ? Math.round(countOk / totalItems * 100) : 0}% siap pakai</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Perlu Perhatian</div>
+            <div class="kpi-val" style="color:var(--warn);">${countWarn + countBad}</div>
+            <div class="kpi-sub">${countWarn} perbaiki • ${countBad} ganti</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ruang Foto Dihemat</div>
+            <div class="kpi-val" style="color:var(--primary);">${formatBytes(savedBytes)}</div>
+            <div class="kpi-sub">${photoCount} foto • hemat ${savedPct}% (pakai ${formatBytes(compBytes)})</div>
+          </div>
+        `;
+
+        // Location distribution
+        const locCounts = LOCATIONS.map(l => {
+          const matched = assets.filter(a => a.location === l.code);
+          const units = matched.reduce((s, a) => s + (Number(a.qty) || 1), 0);
+          return { label: l.label, count: matched.length, units };
+        });
+        const maxLoc = Math.max(1, ...locCounts.map(x => x.count));
+        $('locChart').innerHTML = locCounts.map(x => `
+          <div>
+            <div class="bar-item-top">
+              <span>${escapeHtml(x.label)}</span>
+              <span>${x.count} item (${x.units} unit)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${Math.round(x.count / maxLoc * 100)}%;"></div>
+            </div>
+          </div>
+        `).join('');
+
+        // Category distribution
+        const catMap = new Map();
+        assets.forEach(a => {
+          const k = a.category || 'Lainnya';
+          catMap.set(k, (catMap.get(k) || 0) + 1);
+        });
+        const catRows = [...catMap.entries()].sort((a, b) => b[1] - a[1]);
+        const maxCat = Math.max(1, ...catRows.map(x => x[1]));
+        $('catChart').innerHTML = catRows.length
+          ? catRows.map(([label, count]) => `
+              <div>
+                <div class="bar-item-top">
+                  <span>${escapeHtml(label)}</span>
+                  <span>${count} item</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${Math.round(count / maxCat * 100)}%; background:#0f766e;"></div>
+                </div>
+              </div>
+            `).join('') + (totalValue > 0 ? `<div class="hint" style="margin-top:6px;">Total estimasi nilai tercatat: <strong>${formatRupiah(totalValue)}</strong></div>` : '')
+          : `<div class="hint">Belum ada data untuk ditampilkan.</div>`;
+      }
+
+      // ---------- Modals ----------
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      function openDetailModal(id) {
+        const a = assets.find(x => x.id === id);
+        if (!a) return;
+        $('detailTitle').textContent = `${a.code} — ${a.name}`;
+
+        const imgs = (a.photos || []).filter(p => p && p.dataUrl);
+        const photosHtml = imgs.length
+          ? `<div class="detail-photos">${imgs.map((p, i) => `
+              <div>
+                <img src="${p.dataUrl}" alt="Foto ${i + 1}" />
+                <div class="hint">Foto ${i + 1}: ${formatBytes(p.compSize)} (asal ${formatBytes(p.origSize)})</div>
+              </div>
+            `).join('')}</div>`
+          : `<div class="hint" style="margin-bottom:12px;">Tidak ada foto terlampir.</div>`;
+
+        const historyHtml = (a.history && a.history.length)
+          ? `<div class="history-list">${a.history.slice().reverse().map(h => `
+              <div class="history-item">
+                <strong>${escapeHtml(h.from || '-')} → ${escapeHtml(h.to || '-')}</strong>
+                <div>${escapeHtml(h.note || 'Mutasi lokasi')}</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">${formatDateTime(h.at)} • ${escapeHtml(h.by || 'Ahmad')}</div>
+              </div>
+            `).join('')}</div>`
+          : `<div class="hint">Belum ada riwayat mutasi lokasi.</div>`;
+
+        $('detailBody').innerHTML = `
+          ${photosHtml}
+          <div class="kv-list">
+            <div class="kv-item"><span>Lokasi</span><strong>${escapeHtml(a.location)}</strong></div>
+            <div class="kv-item"><span>Sub-Lokasi / Ruangan</span><strong>${escapeHtml(a.subLocation || '-')}</strong></div>
+            <div class="kv-item"><span>Kondisi</span><strong><span class="badge ${getConditionBadgeClass(a.condition)}">${escapeHtml(a.condition)}</span></strong></div>
+            <div class="kv-item"><span>Jumlah</span><strong>${escapeHtml(a.qty || 1)} ${escapeHtml(a.unit || 'Unit')}</strong></div>
+            <div class="kv-item"><span>Kategori</span><strong>${escapeHtml(a.category || '-')}</strong></div>
+            <div class="kv-item"><span>PIC / Atasan</span><strong>${escapeHtml(a.pic || '-')}</strong></div>
+            <div class="kv-item"><span>Material / Warna</span><strong>${escapeHtml([a.material, a.color].filter(Boolean).join(' • ') || '-')}</strong></div>
+            <div class="kv-item"><span>Dimensi / Merek</span><strong>${escapeHtml([a.dimension, a.brand].filter(Boolean).join(' • ') || '-')}</strong></div>
+            <div class="kv-item"><span>Tgl Perolehan</span><strong>${formatDateShort(a.purchaseDate)}</strong></div>
+            <div class="kv-item"><span>Estimasi Harga</span><strong>${formatRupiah(a.price)}</strong></div>
+          </div>
+          ${a.vendor ? `<div class="kv-item" style="margin-bottom:12px;"><span>Vendor / Nota / Garansi</span><strong>${escapeHtml(a.vendor)}</strong></div>` : ''}
+          ${a.conditionNote ? `<div class="asset-note ${a.condition === 'Butuh Diganti' ? 'bad' : ''}" style="margin-bottom:14px;"><strong>Catatan kondisi:</strong> ${escapeHtml(a.conditionNote)}</div>` : ''}
+          <div>
+            <strong style="font-size:13px;">Riwayat Mutasi</strong>
+            ${historyHtml}
+          </div>
+          <div class="hint" style="margin-top:12px;">Terakhir diperbarui: ${formatDateTime(a.updatedAt || a.createdAt)}</div>
+        `;
+
+        $('detailFoot').innerHTML = `
+          <button type="button" class="btn btn-sm btn-danger" id="delFromDetail">Hapus Aset</button>
+          <button type="button" class="btn btn-sm btn-soft" id="moveFromDetail">Mutasi</button>
+          <button type="button" class="btn btn-sm btn-outline" id="labelFromDetail">Cetak Label</button>
+          <button type="button" class="btn btn-sm btn-primary" id="editFromDetail">Edit</button>
+        `;
+        $('delFromDetail').onclick = () => deleteAsset(a.id);
+        $('moveFromDetail').onclick = () => { closeModal('detailModal'); openMoveModal(a.id); };
+        $('labelFromDetail').onclick = () => { closeModal('detailModal'); openLabelModal(a.id); };
+        $('editFromDetail').onclick = () => { closeModal('detailModal'); startEditAsset(a.id); };
+
+        openModal('detailModal');
+      }
+
+      function openMoveModal(id) {
+        const a = assets.find(x => x.id === id);
+        if (!a) return;
+        moveTargetId = id;
+        $('moveInfo').textContent = `${a.code} — ${a.name} (saat ini di ${a.location}${a.subLocation ? ' / ' + a.subLocation : ''})`;
+        $('moveToLoc').value = a.location;
+        $('moveToSub').value = a.subLocation || '';
+        $('moveNote').value = '';
+        openModal('moveModal');
+      }
+
+      function buildLabelHtml(a, sizeKey) {
+        return `
+          <div class="thermal-label size-${sizeKey}">
+            <div class="tl-top">
+              <span>MIGOZ GROUP</span>
+              <span>${escapeHtml(a.location)}</span>
+            </div>
+            <div>
+              <div class="tl-name">${escapeHtml(a.name)}</div>
+              <div style="font-size:0.85em;">${escapeHtml(a.category || 'Furnitur')} • ${escapeHtml(a.qty || 1)} ${escapeHtml(a.unit || 'Unit')}</div>
+            </div>
+            <div class="tl-meta">
+              <div><strong>Ruangan</strong>${escapeHtml(a.subLocation || '-')}</div>
+              <div><strong>Kondisi</strong>${escapeHtml(a.condition)}</div>
+              <div><strong>PIC</strong>${escapeHtml((a.pic || '-').split(' (')[0])}</div>
+              <div><strong>Tgl Input</strong>${formatDateShort(a.createdAt)}</div>
+            </div>
+            <div class="tl-barcode">
+              ${buildCode39Svg(a.code)}
+              <div class="tl-code">${escapeHtml(a.code)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLabelPreview() {
+        const a = assets.find(x => x.id === labelTargetId);
+        if (!a) return;
+        const sizeKey = $('labelSizeSelect').value;
+        const html = buildLabelHtml(a, sizeKey);
+        $('labelPreviewBox').innerHTML = html;
+        $('printLabelArea').innerHTML = html;
+
+        const dims = {
+          '50x30': '50mm 30mm',
+          '76x50': '76mm 50mm',
+          '76x100': '76mm 100mm',
+          '76x150': '76mm 150mm'
+        };
+        $('dynamicPageSize').textContent = `@media print { @page { size: ${dims[sizeKey] || '76mm 50mm'}; margin: 0; } }`;
+      }
+
+      function openLabelModal(id) {
+        labelTargetId = id;
+        renderLabelPreview();
+        openModal('labelModal');
+      }
+
+      // ---------- CRUD & Firestore Sync ----------
+      async function persistAsset(assetObj) {
+        const idx = assets.findIndex(x => x.id === assetObj.id);
+        if (idx >= 0) assets[idx] = assetObj;
+        else assets.unshift(assetObj);
+        saveLocal(STORAGE_KEYS.assets, assets);
+        updateCounters();
+
+        if (fbConnected && fbDb) {
+          const approxSize = JSON.stringify(assetObj).length;
+          if (approxSize > 900000) {
+            showToast('Ukuran dokumen terlalu besar untuk Firestore (>900KB). Turunkan profil kompresi foto.', 4500);
+            return;
+          }
+          try {
+            await fbDb.collection('inventaris_furnitur').doc(assetObj.id).set(assetObj);
+          } catch (err) {
+            showToast('Tersimpan lokal, tapi gagal sync Firestore: ' + err.message, 4200);
+          }
+        }
+      }
+
+      async function deleteAsset(id) {
+        const a = assets.find(x => x.id === id);
+        if (!a) return;
+        if (!confirm(`Hapus aset "${a.code} — ${a.name}"?`)) return;
+
+        assets = assets.filter(x => x.id !== id);
+        saveLocal(STORAGE_KEYS.assets, assets);
+        closeModal('detailModal');
+        updateCounters();
+        renderAssetList();
+        showToast('Aset dihapus.');
+
+        if (fbConnected && fbDb) {
+          try {
+            await fbDb.collection('inventaris_furnitur').doc(id).delete();
+          } catch (err) {
+            showToast('Terhapus lokal, gagal hapus di Firestore: ' + err.message, 4000);
+          }
+        }
+      }
+
+      function loadSampleData() {
+        const now = new Date().toISOString();
+        const samples = [
+          {
+            id: uid(),
+            code: 'FRN-JH1-001',
+            name: 'Meja Kerja Panjang Kayu 160 cm',
+            category: 'Meja',
+            qty: 2,
+            unit: 'Unit',
+            location: 'JH1',
+            subLocation: 'Ruang Kerja / CS',
+            pic: pics[0] ? `${pics[0].name} (${pics[0].role})` : 'PIC',
+            condition: 'Baik',
+            conditionNote: '',
+            material: 'Kayu Solid',
+            color: 'Cokelat Natural',
+            dimension: '160 × 70 × 75 cm',
+            brand: 'Custom Lokal',
+            purchaseDate: '2026-08-10',
+            price: 1250000,
+            vendor: 'Mebel Solo',
+            photos: [],
+            history: [],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: uid(),
+            code: 'FRN-JH3-001',
+            name: 'Kursi Ergonomis Jaring Hitam',
+            category: 'Kursi',
+            qty: 1,
+            unit: 'Unit',
+            location: 'JH3',
+            subLocation: 'Ruang Admin & HR',
+            pic: pics[5] ? `${pics[5].name} (${pics[5].role})` : 'PIC',
+            condition: 'Butuh Diperbaiki',
+            conditionNote: 'Hidrolik turun sendiri saat diduduki',
+            material: 'Kombinasi',
+            color: 'Hitam',
+            dimension: '60 × 58 × 115 cm',
+            brand: 'Informa',
+            purchaseDate: '2025-11-12',
+            price: 950000,
+            vendor: '',
+            photos: [],
+            history: [],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: uid(),
+            code: 'FRN-GDG-001',
+            name: 'Rak Besi Siku 5 Susun',
+            category: 'Rak & Lemari',
+            qty: 3,
+            unit: 'Set',
+            location: 'Gudang Storage',
+            subLocation: 'Rak A - Gudang',
+            pic: pics[2] ? `${pics[2].name} (${pics[2].role})` : 'PIC',
+            condition: 'Butuh Diganti',
+            conditionNote: 'Ambalan tengah melengkung & berkarat parah',
+            material: 'Besi / Metal',
+            color: 'Abu-abu',
+            dimension: '100 × 40 × 200 cm',
+            brand: '',
+            purchaseDate: '2025-02-05',
+            price: 600000,
+            vendor: '',
+            photos: [],
+            history: [{ from: 'JH2', to: 'Gudang Storage', note: 'Dipindah ke gudang untuk seleksi ganti', by: 'Ahmad', at: now }],
+            createdAt: now,
+            updatedAt: now
+          }
+        ];
+        assets = [...samples, ...assets];
+        saveLocal(STORAGE_KEYS.assets, assets);
+        updateCounters();
+        renderAssetList();
+        $('fCode').value = generateCode(selectedLocation);
+        showToast('3 contoh data berhasil dimuat.');
+      }
+
+      function parseFirebaseConfig(raw) {
+        const txt = String(raw || '').trim();
+        if (!txt) throw new Error('Konfigurasi kosong.');
+        try {
+          return JSON.parse(txt);
+        } catch {
+          // Ekstrak key: "value" dari snippet JS tanpa eval
+          const cfg = {};
+          const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+          keys.forEach(k => {
+            const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+            const m = txt.match(re);
+            if (m) cfg[k] = m[1];
+          });
+          if (!cfg.apiKey || !cfg.projectId) {
+            throw new Error('Pastikan apiKey dan projectId tersedia.');
+          }
+          return cfg;
+        }
+      }
+
+      function setSyncUI(status, text, detail) {
+        const badge = $('syncStatusBtn');
+        badge.classList.remove('online', 'error');
+        if (status === 'online') badge.classList.add('online');
+        if (status === 'error') badge.classList.add('error');
+        $('syncStatusText').textContent = text;
+        if (detail) $('fbStatusMsg').textContent = detail;
+        $('pushLocalToFbBtn').disabled = !fbConnected;
+        $('disconnectFbBtn').disabled = !fbConnected;
+      }
+
+      function connectFirebase(configObj, save = true) {
+        if (typeof firebase === 'undefined') {
+          setSyncUI('error', 'SDK Gagal', 'Status: SDK Firebase gagal dimuat (cek koneksi internet).');
+          return;
+        }
+        try {
+          if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+          if (fbApp) { fbApp.delete().catch(() => {}); fbApp = null; }
+          fbApp = firebase.initializeApp(configObj, 'migoz_furnitur_' + Date.now());
+          fbDb = fbApp.firestore();
+          fbConnected = true;
+          if (save) localStorage.setItem(STORAGE_KEYS.fbConfig, JSON.stringify(configObj));
+
+          setSyncUI('online', 'Cloud Sync', `Status: Terhubung ke proyek "${configObj.projectId}" (koleksi inventaris_furnitur).`);
+
+          fbUnsub = fbDb.collection('inventaris_furnitur').onSnapshot(
+            snap => {
+              const cloudList = [];
+              snap.forEach(doc => cloudList.push({ id: doc.id, ...doc.data() }));
+              if (cloudList.length > 0 || !assets.length) {
+                assets = cloudList;
+                saveLocal(STORAGE_KEYS.assets, assets);
+                updateCounters();
+                if (currentTab === 'list') renderAssetList();
+                if (currentTab === 'summary') renderSummary();
+              }
+            },
+            err => {
+              setSyncUI('error', 'Sync Error', 'Status: Error Firestore — ' + err.message);
+            }
+          );
+        } catch (err) {
+          fbConnected = false;
+          setSyncUI('error', 'Config Salah', 'Status: Gagal terhubung — ' + err.message);
+        }
+      }
+
+      function disconnectFirebase() {
+        if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+        if (fbApp) { fbApp.delete().catch(() => {}); fbApp = null; }
+        fbDb = null;
+        fbConnected = false;
+        localStorage.removeItem(STORAGE_KEYS.fbConfig);
+        setSyncUI('', 'Mode Lokal', 'Status: Diputuskan (berjalan di Mode Lokal).');
+        showToast('Koneksi Firestore diputuskan.');
+      }
+
+      // ---------- Exports ----------
+      function csvCell(v) {
+        const s = String(v ?? '').replace(/"/g, '""');
+        return `"${s}"`;
+      }
+
+      function exportCsv() {
+        if (!assets.length) { showToast('Belum ada data untuk diekspor.'); return; }
+        const headers = [
+          'Kode Aset', 'Nama Barang', 'Kategori', 'Jumlah', 'Satuan',
+          'Lokasi', 'Sub-Lokasi', 'Kondisi', 'Catatan Kondisi', 'PIC / Atasan',
+          'Material', 'Warna', 'Dimensi', 'Merek / Tipe', 'Tanggal Perolehan',
+          'Harga Estimasi', 'Vendor / Nota', 'Jml Foto', 'Ukuran Foto Asli (KB)',
+          'Ukuran Foto Kompres (KB)', 'Mutasi Terakhir', 'Terakhir Diperbarui'
+        ];
+        const rows = assets.map(a => {
+          const ps = (a.photos || []).filter(p => p && p.dataUrl);
+          const origKb = (ps.reduce((s, p) => s + (Number(p.origSize) || 0), 0) / 1024).toFixed(1);
+          const compKb = (ps.reduce((s, p) => s + (Number(p.compSize) || 0), 0) / 1024).toFixed(1);
+          const lastMove = (a.history && a.history.length)
+            ? `${a.history[a.history.length - 1].from} -> ${a.history[a.history.length - 1].to} (${formatDateShort(a.history[a.history.length - 1].at)})`
+            : '';
+          return [
+            a.code, a.name, a.category, a.qty, a.unit,
+            a.location, a.subLocation, a.condition, a.conditionNote, a.pic,
+            a.material, a.color, a.dimension, a.brand, a.purchaseDate,
+            a.price, a.vendor, ps.length, origKb, compKb, lastMove, formatDateTime(a.updatedAt || a.createdAt)
+          ].map(csvCell).join(',');
+        });
+        const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `inventaris_furnitur_migoz_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV berhasil diunduh.');
+      }
+
+      function backupJson() {
+        const payload = { exportedAt: new Date().toISOString(), app: 'Inventaris Furnitur Migoz Group', pics, cats, assets };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `backup_inventaris_furnitur_${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh.');
+      }
+
+      // ---------- Events ----------
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        $('syncStatusBtn').addEventListener('click', () => switchTab('master'));
+        $('goInputBtn').addEventListener('click', () => switchTab('input'));
+
+        // Location pills
+        $('locationPills').addEventListener('click', e => {
+          const btn = e.target.closest('.pill-btn');
+          if (!btn) return;
+          selectedLocation = btn.dataset.loc;
+          renderLocationPills();
+          if (!editingId) $('fCode').value = generateCode(selectedLocation);
+        });
+
+        $('regenCodeBtn').addEventListener('click', () => {
+          $('fCode').value = generateCode(selectedLocation);
+        });
+
+        // Condition selector
+        $('conditionBtns').addEventListener('click', e => {
+          const btn = e.target.closest('.cond-btn');
+          if (!btn) return;
+          selectedCondition = btn.dataset.cond;
+          syncConditionUI();
+        });
+
+        // Compression profiles
+        $('compressionProfiles').addEventListener('click', e => {
+          const btn = e.target.closest('.profile-chip');
+          if (!btn) return;
+          selectedProfile = btn.dataset.profile;
+          localStorage.setItem(STORAGE_KEYS.profile, selectedProfile);
+          syncProfileUI();
+        });
+
+        // Photo pickers
+        document.querySelectorAll('.photo-input').forEach(input => {
+          input.addEventListener('change', async e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const slot = Number(e.target.dataset.slot);
+            $(`preview${slot}`).textContent = 'Mengompres foto...';
+            try {
+              const result = await compressImage(file, selectedProfile);
+              photoDraft[slot] = result;
+              renderPhotoSlot(slot);
+              showToast(`Foto ${slot + 1} dikompres ke ${formatBytes(result.compSize)}.`);
+            } catch (err) {
+              renderPhotoSlot(slot);
+              showToast(err.message || 'Gagal mengompres foto.');
+            } finally {
+              e.target.value = '';
+            }
+          });
+        });
+
+        [0, 1].forEach(slot => {
+          $(`removePhoto${slot}`).addEventListener('click', () => {
+            photoDraft[slot] = null;
+            renderPhotoSlot(slot);
+          });
+        });
+
+        // Quick add PIC
+        $('quickAddPicBtn').addEventListener('click', () => {
+          const name = prompt('Nama atasan / PIC baru:');
+          if (!name || !name.trim()) return;
+          const role = prompt('Jabatan / Divisi (opsional):') || '';
+          pics.push({ name: name.trim(), role: role.trim() });
+          saveLocal(STORAGE_KEYS.pics, pics);
+          renderPicSelects();
+          const val = role.trim() ? `${name.trim()} (${role.trim()})` : name.trim();
+          $('fPic').value = val;
+          showToast('PIC baru ditambahkan.');
+        });
+
+        // Save Asset Form
+        $('assetForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const name = $('fName').value.trim();
+          const code = $('fCode').value.trim().toUpperCase();
+          const pic = $('fPic').value;
+          const conditionNote = $('fCondNote').value.trim();
+
+          if (!name) { showToast('Nama barang wajib diisi.'); $('fName').focus(); return; }
+          if (!code) { showToast('Kode aset wajib diisi.'); $('fCode').focus(); return; }
+          if (!pic) { showToast('Pilih atasan penanggung jawab (PIC).'); $('fPic').focus(); return; }
+          if (selectedCondition !== 'Baik' && !conditionNote) {
+            showToast('Isi catatan kerusakan/alasan penggantian.');
+            $('fCondNote').focus();
+            return;
+          }
+
+          const duplicate = assets.find(a => a.code.toUpperCase() === code && a.id !== editingId);
+          if (duplicate) {
+            showToast(`Kode ${code} sudah dipakai oleh "${duplicate.name}".`);
+            $('fCode').focus();
+            return;
+          }
+
+          const now = new Date().toISOString();
+          const existing = editingId ? assets.find(x => x.id === editingId) : null;
+          const assetObj = {
+            id: editingId || uid(),
+            code,
+            name,
+            category: $('fCategory').value || 'Lainnya',
+            qty: Math.max(1, parseInt($('fQty').value, 10) || 1),
+            unit: $('fUnit').value || 'Unit',
+            location: selectedLocation,
+            subLocation: $('fSubLocation').value.trim(),
+            pic,
+            condition: selectedCondition,
+            conditionNote,
+            material: $('fMaterial').value,
+            color: $('fColor').value.trim(),
+            dimension: $('fDimension').value.trim(),
+            brand: $('fBrand').value.trim(),
+            purchaseDate: $('fPurchaseDate').value,
+            price: Number($('fPrice').value) || 0,
+            vendor: $('fVendor').value.trim(),
+            photos: photoDraft.filter(p => p && p.dataUrl),
+            history: existing?.history ? [...existing.history] : [],
+            createdAt: existing?.createdAt || now,
+            updatedAt: now
+          };
+
+          if (existing && (existing.location !== assetObj.location || existing.subLocation !== assetObj.subLocation)) {
+            assetObj.history.push({
+              from: `${existing.location}${existing.subLocation ? ' / ' + existing.subLocation : ''}`,
+              to: `${assetObj.location}${assetObj.subLocation ? ' / ' + assetObj.subLocation : ''}`,
+              note: 'Perubahan lokasi via Edit Aset',
+              by: 'Ahmad',
+              at: now
+            });
+          }
+
+          const btn = $('saveAssetBtn');
+          btn.disabled = true;
+          await persistAsset(assetObj);
+          btn.disabled = false;
+
+          showToast(editingId ? `Aset ${code} diperbarui.` : `Aset ${code} tersimpan.`);
+          resetForm();
+          switchTab('list');
+        });
+
+        $('resetFormBtn').addEventListener('click', resetForm);
+        $('cancelEditBtn').addEventListener('click', resetForm);
+
+        // Search & Filter
+        ['searchInput', 'filterLoc', 'filterCond', 'filterCat'].forEach(id => {
+          $(id).addEventListener('input', renderAssetList);
+          $(id).addEventListener('change', renderAssetList);
+        });
+
+        document.querySelectorAll('.view-toggle button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            listLayout = btn.dataset.layout;
+            document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+            renderAssetList();
+          });
+        });
+
+        // Delegated actions on asset list
+        $('assetListContainer').addEventListener('click', e => {
+          const target = e.target.closest('[data-act]');
+          if (!target) return;
+          const act = target.dataset.act;
+          const id = target.dataset.id;
+          if (act === 'detail') openDetailModal(id);
+          else if (act === 'move') openMoveModal(id);
+          else if (act === 'label') openLabelModal(id);
+          else if (act === 'edit') startEditAsset(id);
+        });
+
+        // Modals close
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+          bg.addEventListener('click', e => {
+            if (e.target === bg) bg.classList.remove('open');
+          });
+        });
+
+        // Move Form
+        $('moveForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const a = assets.find(x => x.id === moveTargetId);
+          if (!a) return;
+          const toLoc = $('moveToLoc').value;
+          const toSub = $('moveToSub').value.trim();
+          const by = $('moveBy').value.trim() || 'Ahmad';
+          const note = $('moveNote').value.trim() || 'Mutasi lokasi';
+          const now = new Date().toISOString();
+
+          const updated = {
+            ...a,
+            location: toLoc,
+            subLocation: toSub,
+            updatedAt: now,
+            history: [
+              ...(a.history || []),
+              {
+                from: `${a.location}${a.subLocation ? ' / ' + a.subLocation : ''}`,
+                to: `${toLoc}${toSub ? ' / ' + toSub : ''}`,
+                note,
+                by,
+                at: now
+              }
+            ]
+          };
+          await persistAsset(updated);
+          closeModal('moveModal');
+          renderAssetList();
+          showToast(`Aset ${a.code} dipindah ke ${toLoc}.`);
+        });
+
+        // Label printing
+        $('labelSizeSelect').addEventListener('change', renderLabelPreview);
+        $('printLabelBtn').addEventListener('click', () => window.print());
+
+        // Exports & Backup
+        $('exportCsvBtn').addEventListener('click', exportCsv);
+        $('backupJsonBtn').addEventListener('click', backupJson);
+        $('restoreJsonInput').addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!Array.isArray(parsed.assets)) throw new Error('Format JSON tidak valid.');
+              if (!confirm(`Pulihkan ${parsed.assets.length} aset? Data lokal saat ini akan diganti.`)) return;
+              assets = parsed.assets;
+              if (Array.isArray(parsed.pics) && parsed.pics.length) pics = parsed.pics;
+              if (Array.isArray(parsed.cats) && parsed.cats.length) cats = parsed.cats;
+              saveLocal(STORAGE_KEYS.assets, assets);
+              saveLocal(STORAGE_KEYS.pics, pics);
+              saveLocal(STORAGE_KEYS.cats, cats);
+              renderPicSelects();
+              renderCategorySelects();
+              updateCounters();
+              renderSummary();
+              showToast('Restore backup berhasil.');
+            } catch (err) {
+              showToast('Gagal restore: ' + err.message);
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        $('clearAllBtn').addEventListener('click', () => {
+          if (!assets.length) return;
+          if (!confirm('Hapus SEMUA data inventaris dari penyimpanan lokal browser? (Backup JSON dulu jika perlu.)')) return;
+          assets = [];
+          saveLocal(STORAGE_KEYS.assets, assets);
+          updateCounters();
+          renderSummary();
+          showToast('Data lokal dikosongkan.');
+        });
+
+        // Master PIC
+        $('addPicBtn').addEventListener('click', () => {
+          const name = $('newPicName').value.trim();
+          const role = $('newPicRole').value.trim();
+          if (!name) { showToast('Isi nama PIC.'); return; }
+          pics.push({ name, role });
+          saveLocal(STORAGE_KEYS.pics, pics);
+          $('newPicName').value = '';
+          $('newPicRole').value = '';
+          renderPicSelects();
+          showToast('PIC ditambahkan.');
+        });
+
+        $('picList').addEventListener('click', e => {
+          const btn = e.target.closest('[data-del-pic]');
+          if (!btn) return;
+          if (pics.length <= 1) { showToast('Minimal sisakan 1 PIC.'); return; }
+          pics.splice(Number(btn.dataset.delPic), 1);
+          saveLocal(STORAGE_KEYS.pics, pics);
+          renderPicSelects();
+        });
+
+        // Master Category
+        $('addCatBtn').addEventListener('click', () => {
+          const val = $('newCatInput').value.trim();
+          if (!val) return;
+          if (cats.includes(val)) { showToast('Kategori sudah ada.'); return; }
+          cats.push(val);
+          saveLocal(STORAGE_KEYS.cats, cats);
+          $('newCatInput').value = '';
+          renderCategorySelects();
+          showToast('Kategori ditambahkan.');
+        });
+
+        $('catList').addEventListener('click', e => {
+          const btn = e.target.closest('[data-del-cat]');
+          if (!btn) return;
+          if (cats.length <= 1) { showToast('Minimal sisakan 1 kategori.'); return; }
+          cats.splice(Number(btn.dataset.delCat), 1);
+          saveLocal(STORAGE_KEYS.cats, cats);
+          renderCategorySelects();
+        });
+
+        // Firebase Controls
+        $('connectFbBtn').addEventListener('click', () => {
+          try {
+            const cfg = parseFirebaseConfig($('fbConfigInput').value);
+            connectFirebase(cfg, true);
+          } catch (err) {
+            setSyncUI('error', 'Config Salah', 'Status: ' + err.message);
+          }
+        });
+
+        $('pushLocalToFbBtn').addEventListener('click', async () => {
+          if (!fbConnected || !fbDb) return;
+          if (!assets.length) { showToast('Tidak ada data lokal untuk diunggah.'); return; }
+          if (!confirm(`Unggah ${assets.length} aset lokal ke Firestore?`)) return;
+          let ok = 0;
+          for (const a of assets) {
+            try {
+              await fbDb.collection('inventaris_furnitur').doc(a.id).set(a);
+              ok++;
+            } catch (err) {
+              console.error(err);
+            }
+          }
+          showToast(`${ok} dari ${assets.length} aset terunggah ke Cloud.`);
+        });
+
+        $('disconnectFbBtn').addEventListener('click', disconnectFirebase);
+      }
+
+      // ---------- Boot ----------
+      initData();
+      detectWebP();
+      renderLocationPills();
+      renderPicSelects();
+      renderCategorySelects();
+      syncConditionUI();
+      syncProfileUI();
+      renderPhotoSlot(0);
+      renderPhotoSlot(1);
+      $('fCode').value = generateCode(selectedLocation);
+      updateCounters();
+      bindEvents();
+
+      // Auto reconnect Firebase if previously saved
+      const savedFbRaw = localStorage.getItem(STORAGE_KEYS.fbConfig);
+      if (savedFbRaw) {
+        try {
+          const cfg = JSON.parse(savedFbRaw);
+          $('fbConfigInput').value = JSON.stringify(cfg, null, 2);
+          connectFirebase(cfg, false);
+        } catch {
+          localStorage.removeItem(STORAGE_KEYS.fbConfig);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
